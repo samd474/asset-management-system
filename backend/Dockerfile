@@ -1,12 +1,13 @@
 FROM python:3.13-slim-bookworm
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 
-# Microsoft's ODBC driver for SQL Server
+# Microsoft's ODBC driver for SQL Server. It needs libgssapi-krb5-2, which would otherwise be removed along with curl.
 RUN apt-get update && apt-get install -y --no-install-recommends curl gnupg ca-certificates \
  && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
  && curl -fsSL https://packages.microsoft.com/config/debian/12/prod.list -o /etc/apt/sources.list.d/mssql-release.list \
- && apt-get update && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 unixodbc \
- && apt-get purge -y curl gnupg && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+ && apt-get update && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 unixodbc libgssapi-krb5-2 \
+ && apt-get purge -y curl gnupg && apt-get autoremove -y && rm -rf /var/lib/apt/lists/* \
+ && ldd /opt/microsoft/msodbcsql18/lib64/libmsodbcsql-18*.so* > /tmp/ldd && ! grep 'not found' /tmp/ldd
 
 WORKDIR /app
 COPY requirements.txt .
