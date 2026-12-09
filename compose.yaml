@@ -1,0 +1,72 @@
+name: asset-manager
+
+x-backend: &backend
+  build: ./backend
+  image: asset-manager-backend
+  env_file: .env
+  environment:
+    SA_PASSWORD: ""   # only db-init may see the administrator password
+  restart: unless-stopped
+  init: true
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: ${MSSQL_PID:-Developer}
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Run ./setup.sh first}
+    volumes: [db-data:/var/opt/mssql]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [redis-data:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 10 }
+    restart: unless-stopped
+
+  db-init:
+    <<: *backend
+    command: python init_db.py
+    environment: { SA_PASSWORD: "${SA_PASSWORD}" }
+    restart: "no"
+    depends_on: { db: { condition: service_started } }
+
+  migrate:
+    <<: *backend
+    command: python manage.py migrate --noinput
+    restart: "no"
+    depends_on: { db-init: { condition: service_completed_successfully } }
+
+  backend:
+    <<: *backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz', timeout=4)"]
+      interval: 15s
+      start_period: 20s
+    depends_on: &ready
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *backend
+    command: celery -A config worker --loglevel=info --concurrency=2
+    depends_on: *ready
+
+  scheduler:   # run exactly one of these
+    <<: *backend
+    command: celery -A config beat --loglevel=info --schedule=/tmp/celerybeat
+    depends_on: *ready
+
+  web:
+    build: ./frontend
+    ports: ["${BIND:-127.0.0.1}:${PORT:-8080}:8080"]
+    depends_on: { backend: { condition: service_healthy } }
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  redis-data:

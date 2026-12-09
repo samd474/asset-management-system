@@ -1,0 +1,31 @@
+name: CI
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements-dev.txt
+        working-directory: backend
+      - run: |
+          python -m pytest -q tests/test_core.py
+          python manage.py makemigrations --check --dry-run
+          python manage.py test tests.test_django
+        working-directory: backend
+        env: { SECRET_KEY: ci, DB_ENGINE: sqlite, LOCAL_MEMORY_CACHE: "true" }
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./setup.sh && docker compose up -d --build --wait --wait-timeout 300 backend web
+      - run: curl --fail --silent http://localhost:8080/api/me/
+      # Same tests again, on real SQL Server. The app login can't create a test database, so use sa.
+      - run: |
+          . ./.env
+          docker compose run --rm -e DB_USER=sa -e DB_PASSWORD="$SA_PASSWORD" -e LOCAL_MEMORY_CACHE=true backend python manage.py test tests.test_django
+      - run: docker compose run --rm backend python manage.py seed_demo
+      - if: failure()
+        run: docker compose logs
