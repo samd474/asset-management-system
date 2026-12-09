@@ -13,12 +13,12 @@ Needs Docker with Compose v2 and about 4 GB of free memory. The SQL Server image
 
 Open <http://localhost:8080> and choose **Use a local account**. Don't load sample data into a database you plan to keep.
 
-Run the tests first. The Django suite had not been run when this was delivered:
+Run the Django tests:
 
     docker compose exec -e DB_ENGINE=sqlite -e LOCAL_MEMORY_CACHE=true -w /tmp backend \
       sh -c 'cp -r /app /tmp/app && cd /tmp/app && python manage.py makemigrations --check --dry-run && python manage.py test tests.test_django'
 
-CI (`.github/workflows/ci.yml`) also runs them against real SQL Server.
+CI (`.github/workflows/ci.yml`) also runs them against real SQL Server on every push.
 
 ## Connect Microsoft
 
