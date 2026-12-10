@@ -16,6 +16,18 @@ jobs:
           python manage.py test tests.test_django
         working-directory: backend
         env: { SECRET_KEY: ci, DB_ENGINE: sqlite, LOCAL_MEMORY_CACHE: "true" }
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libzbar0
+      - run: |
+          npm test
+          # Every sample barcode must be read back by zbar, an independent decoder.
+          node scripts/barcode-samples.mjs | python3 scripts/check_barcodes.py
+        working-directory: frontend
   stack:
     runs-on: ubuntu-latest
     steps:

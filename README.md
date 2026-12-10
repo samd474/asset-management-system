@@ -35,6 +35,14 @@ In the Entra admin center, create an **app registration** (single tenant), then:
 
 Put the tenant ID, client ID, secret and subscription IDs in `.env`, then run `docker compose up -d`. Syncs run every four hours, or on demand from the Sync page. Run *Entra users* first.
 
+## Labels
+
+The **Labels** page turns an asset tag, serial number and model number into Code 128 barcodes, which any handheld scanner reads. Type values in, or use **Print label** on an asset to fill them from its record. You can print several copies, or download each barcode as an SVG for label software.
+
+- Barcodes print at 0.33 mm per bar, a size common scanners read. Turn off "fit to page" or scaling in the print dialog.
+- Plain letters, digits, spaces and symbols work; accented letters and other non-ASCII characters don't fit in Code 128 and are flagged. The limit is 40 characters.
+- Scanning a label into the Assets search box finds the asset, because search covers tags and serial numbers.
+
 ## Roles
 
 | Role | Can |
