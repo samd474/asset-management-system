@@ -32,8 +32,9 @@ export function AssetPage({ id }) {
       <p><a href="#/assets">Assets</a></p>
       <header className="page">
         <div><h1>{a.name}</h1><p className="row"><span className="code">{a.tag}</span><Pill value={a.status} /></p></div>
-        {canEdit && (
-          <div className="row">
+        <div className="row">
+          <a className="button" href={'#/labels?' + new URLSearchParams({ tag: a.tag, serial: a.serial_number || '', model: a.model })}>Print label</a>
+          {canEdit && <>
             <button onClick={() => setOpen('edit')}>Edit</button>
             {a.moves.length > 0 && (
               <select aria-label="Change status" value="" disabled={task.busy} onChange={e => post('move', { status: e.target.value })}>
@@ -43,8 +44,8 @@ export function AssetPage({ id }) {
             )}
             {a.status === 'in_stock' && <button className="primary" onClick={() => setOpen('checkout')}>Check out</button>}
             {a.status === 'assigned' && <button className="primary" disabled={task.busy} onClick={() => post('check-in')}>Check in</button>}
-          </div>
-        )}
+          </>}
+        </div>
       </header>
       <Problem>{task.error || page.error}</Problem>
       {notice && <p className="notice" role="status">{notice}</p>}

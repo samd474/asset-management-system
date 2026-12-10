@@ -3,10 +3,11 @@ import { createRoot } from 'react-dom/client'
 import { AssetPage } from './AssetPage.jsx'
 import { Assets } from './Assets.jsx'
 import { label, Loading, Me, useApi, useRoute } from './lib.jsx'
+import { Labels } from './Labels.jsx'
 import { Approvals, Overview, Sync } from './Other.jsx'
 import './style.css'
 
-const NAV = [['/', 'Overview'], ['/assets', 'Assets'], ['/sync', 'Sync'], ['/approvals', 'Actions']]
+const NAV = [['/', 'Overview'], ['/assets', 'Assets'], ['/sync', 'Sync'], ['/approvals', 'Actions'], ['/labels', 'Labels']]
 
 function App() {
   const me = useApi('me/')
@@ -20,7 +21,7 @@ function App() {
   if (!me.data.signed_in || !me.data.role) return <SignIn me={me.data} />
 
   const id = path.match(/^\/assets\/(\d+)$/)?.[1]
-  const screen = id ? <AssetPage key={id} id={id} /> : { '/': <Overview />, '/assets': <Assets query={query} />, '/sync': <Sync />, '/approvals': <Approvals /> }[path]
+  const screen = id ? <AssetPage key={id} id={id} /> : { '/': <Overview />, '/assets': <Assets query={query} />, '/sync': <Sync />, '/approvals': <Approvals />, '/labels': <Labels query={query} /> }[path]
   return (
     <Me value={me.data}>
       <aside>

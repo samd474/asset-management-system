@@ -59,3 +59,27 @@ label { display: block; font-size: 13px; color: var(--quiet); margin-bottom: 10p
   td { border: 0; padding: 3px 0; } td[data-label] { display: grid; grid-template-columns: 110px minmax(0, 1fr); } td[data-label]::before { content: attr(data-label); color: var(--quiet); grid-row: 1 / span 3; } td[data-label] > * { grid-column: 2; justify-self: start; }
   .filters input { flex-basis: 100%; } .filters select { flex: 1 1 30%; min-width: 0; }
 }
+
+/* Labels. Barcodes are always black on white, and keep their real size, so scanners can read them. */
+label.check { display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: 15px; }
+label.check input { width: auto; min-height: 0; margin: 0; }
+.sheet { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+.label { background: #fff; color: #000; border: 1px solid var(--line); border-radius: 8px; padding: 4mm 5mm; display: grid; gap: 4mm; max-width: 100%; overflow-x: auto; }
+.label figure { margin: 0; }
+.label figcaption { font-size: 9pt; color: #444; }
+.barcode { display: block; height: 13mm; max-width: none; width: calc(var(--modules) * 2px); }
+/* Fractional pixels blur bar edges enough to stop a scanner, so screens get whole pixels. */
+@media (max-width: 760px) { .barcode { width: calc(var(--modules) * 1px); } }
+.human { font: 10pt ui-monospace, Consolas, monospace; letter-spacing: .04em; margin-top: 1mm; }
+.label .plain { padding: 0; min-height: 0; margin-top: 2mm; color: #0b6b63; }
+@media print {
+  @page { margin: 8mm; }
+  :root { color-scheme: light; }
+  body { background: #fff; }
+  #root { display: block; }
+  aside, .noprint { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .sheet { gap: 6mm; margin: 0; }
+  .label { border: 1px dashed #999; border-radius: 0; break-inside: avoid; overflow: visible; }
+  .barcode { width: calc(var(--modules) * 0.33mm) !important; }
+}
